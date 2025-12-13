@@ -96,6 +96,12 @@ class ParkingLot:
     def is_plate_inside(self, plate):
         return any(car and car.plate == plate for car in self.spots)
     
+    def find_spot_by_plate(self, plate_to_find):
+        for index, car in enumerate(self.spots):
+            if car is not None and car.plate == plate_to_find:
+                return index
+        return None
+    
     def status(self):
         result = []
         for i, car in enumerate(self.spots):
@@ -126,10 +132,10 @@ class MQTTClient(mqtt.Client):
 
     def on_message(self, client, userdata, msg):
         try:
-            # 1. Decode payload to string
+            # Decode payload to string
             payload_str = msg.payload.decode('utf-8')
 
-            # 2. VITAL FIX: Check if payload is empty before parsing
+            # Check if payload is empty before parsing
             if not payload_str or payload_str.strip() == "":
                 # Ignore empty messages silently
                 return 
@@ -183,6 +189,30 @@ class MQTTClient(mqtt.Client):
                             "event": "exit",
                             "plate": plate,
                             "spot": spot,
+                            "fee": f"RM{fee}"
+                        }
+
+            elif action == "exit_plate":
+                plate_input = data.get("plate")
+                spot_index = parking_lot.find_spot_by_plate(plate_input)
+
+                if spot_index is None:
+                    response = {
+                        "status": "error",
+                        "message": f"Car {plate_input} not found"
+                    }
+                else:
+                    result = parking_lot.exit_car(spot_index)
+                    
+                    if result is None:
+                        response = {"status": "error", "message": "Error processing exit"}
+                    else:
+                        fee, plate = result
+                        response = {
+                            "status": "success",
+                            "event": "exit",
+                            "plate": plate,
+                            "spot": spot_index,
                             "fee": f"RM{fee}"
                         }
 
