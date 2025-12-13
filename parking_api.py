@@ -1,0 +1,184 @@
+import json
+from datetime import datetime
+import paho.mqtt.client as mqtt
+from fastapi import FastAPI
+from contextlib import asynccontextmanager
+
+MQTT_BROKER = "localhost"
+MQTT_PORT = 1883
+TOPIC_REQUEST = "parking/request"
+TOPIC_RESPONSE = "parking/response"
+
+class Car:
+    def __init__(self, plate, vehicle_type):
+        self.plate = plate
+        self.vehicle_type = vehicle_type
+        self.entry_time = datetime.now()
+
+class ParkingLot:
+    def __init__(self, capacity=6):
+        self.capacity = capacity
+        self.spots = [None] * capacity
+
+    def enter_car(self, plate, vehicle_type):
+        if self.is_plate_inside(plate):
+            return None, "Car already inside"
+        try:
+            spot_index = self.spots.index(None)
+            self.spots[spot_index] = Car(plate, vehicle_type)
+            print(f"[ENTER] {plate} at Spot {spot_index}")
+            return spot_index, None
+        except ValueError:
+            return None, "Parking Lot Full"
+
+    def exit_car(self, spot_index):
+        if 0 <= spot_index < self.capacity and self.spots[spot_index]:
+            car = self.spots[spot_index]
+            duration = datetime.now() - car.entry_time
+
+            hours = duration.total_seconds() / 3600
+            if hours < 1:
+                hours = 1
+
+            rate = 1.0 if car.vehicle_type.lower() == "car" else 0.5
+            fee = round(hours * rate, 2)
+
+            print(f"[EXIT] {car.plate} from Spot {spot_index}. Fee = RM {fee:.2f}")
+            self.spots[spot_index] = None
+            return fee, car.plate   
+
+        return None
+
+    def is_plate_inside(self, plate):
+        return any(car and car.plate == plate for car in self.spots)
+    
+    def status(self):
+        result = []
+        for i, car in enumerate(self.spots):
+            if car:
+                result.append({
+                    "spot": i,
+                    "occupied": True,
+                    "plate": car.plate,
+                    "vehicle_type": car.vehicle_type,
+                    "entry_time": car.entry_time.isoformat()
+                })
+            else:
+                result.append({
+                    "spot": i,
+                    "occupied": False
+                })
+        return result
+
+
+parking_lot = ParkingLot()
+
+
+# Subclass MQTT Client to implement new callback API version
+class MQTTClient(mqtt.Client):
+    def __init__(self, *args, **kwargs):
+        # specify protocol explicitly
+        super().__init__(protocol=mqtt.MQTTv311, *args, **kwargs)
+
+    def on_message(self, client, userdata, msg):
+        try:
+            # 1. Decode payload to string
+            payload_str = msg.payload.decode('utf-8')
+
+            # 2. VITAL FIX: Check if payload is empty before parsing
+            if not payload_str or payload_str.strip() == "":
+                # Ignore empty messages silently
+                return 
+
+            # 3. Parse JSON
+            data = json.loads(payload_str)
+            action = data.get("action")
+
+            if action == "enter":
+                plate = data.get("plate")
+
+                if not plate:
+                    response = {"status": "error", 
+                                "message": "Missing plate number"}
+                else:
+                    v_type = data.get("vehicle_type", "car")
+                    spot, error = parking_lot.enter_car(plate, v_type)
+
+                    if error:
+                        response = {"status": "error", "message": error}
+                    else:
+                        response = {
+                            "status": "success",
+                            "event": "enter",
+                            "plate": plate,
+                            "spot": spot
+                        }
+
+
+            elif action == "exit":
+                if data.get("spot") is None:
+                    response = {
+                        "status": "error",
+                        "message": "Missing spot number"
+                    }
+                else:
+                    spot = int(data.get("spot"))
+                    result = parking_lot.exit_car(spot)
+
+                    if result is None:
+                        response = {
+                            "status": "error",
+                            "message": "Spot empty or invalid"
+                        }
+                    else:
+                        fee, plate = result   
+
+                        response = {
+                            "status": "success",
+                            "event": "exit",
+                            "plate": plate,
+                            "spot": spot,
+                            "fee": f"RM{fee}"
+                        }
+
+            elif action == "status":
+                response = {
+                    "status": "success",
+                    "spots": parking_lot.status()
+                }
+
+            else:
+                response = {"status": "error", "message": "Invalid action"}
+
+            # Publish response back to Node-RED
+            client.publish(TOPIC_RESPONSE, json.dumps(response))
+
+        except json.JSONDecodeError:
+            print(f"Invalid JSON received: {msg.payload}")
+        except Exception as e:
+            print(f"System Error: {str(e)}")
+            client.publish(TOPIC_RESPONSE, json.dumps({"status": "error", "message": str(e)}))
+
+
+mqtt_client = MQTTClient()
+mqtt_client.on_message = mqtt_client.on_message
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("Starting MQTT client")
+    mqtt_client.connect(MQTT_BROKER, MQTT_PORT)
+    mqtt_client.subscribe(TOPIC_REQUEST)
+    mqtt_client.loop_start()
+    yield
+    print("Shutting down MQTT client")
+    mqtt_client.loop_stop()
+    mqtt_client.disconnect()
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+@app.get("/")
+def home():
+    return {"msg": "MQTT Parking System running"}
