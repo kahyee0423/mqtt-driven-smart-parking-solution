@@ -21,7 +21,7 @@ class Car:
             self.entry_time = datetime.now()
 
 class ParkingLot:
-    def __init__(self, capacity=6):
+    def __init__(self, capacity=10):
         self.capacity = capacity
         self.spots = [None] * capacity
         self.load_data()
@@ -189,6 +189,7 @@ class MQTTClient(mqtt.Client):
             elif action == "status":
                 response = {
                     "status": "success",
+                    "capacity": parking_lot.capacity,
                     "spots": parking_lot.status()
                 }
 
