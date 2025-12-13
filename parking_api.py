@@ -206,8 +206,6 @@ class MQTTClient(mqtt.Client):
 
 
 mqtt_client = MQTTClient()
-mqtt_client.on_message = mqtt_client.on_message
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
