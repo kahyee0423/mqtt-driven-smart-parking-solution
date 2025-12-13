@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import datetime
 import paho.mqtt.client as mqtt
 from fastapi import FastAPI
@@ -8,17 +9,58 @@ MQTT_BROKER = "localhost"
 MQTT_PORT = 1883
 TOPIC_REQUEST = "parking/request"
 TOPIC_RESPONSE = "parking/response"
+DATA_FILE = "parking_data.json"
 
 class Car:
-    def __init__(self, plate, vehicle_type):
+    def __init__(self, plate, vehicle_type,entry_time=None):
         self.plate = plate
         self.vehicle_type = vehicle_type
-        self.entry_time = datetime.now()
+        if entry_time:
+            self.entry_time = entry_time
+        else:
+            self.entry_time = datetime.now()
 
 class ParkingLot:
     def __init__(self, capacity=6):
         self.capacity = capacity
         self.spots = [None] * capacity
+        self.load_data()
+    
+    def save_data(self):
+        data_to_save = []
+        for car in self.spots:
+            if car is None:
+                data_to_save.append(None)
+            else:
+                data_to_save.append({
+                    "plate": car.plate,
+                    "vehicle_type": car.vehicle_type,
+                    "entry_time": car.entry_time.isoformat() 
+                })
+        
+        try:
+            with open(DATA_FILE, "w") as f:
+                json.dump(data_to_save, f, indent=4)
+            print("[SYSTEM] Data saved to parking_data.json")
+        except Exception as e:
+            print(f"[ERROR] Could not save data: {e}")
+
+    def load_data(self):
+        if not os.path.exists(DATA_FILE):
+            return 
+
+        try:
+            with open(DATA_FILE, "r") as f:
+                loaded_list = json.load(f)
+        
+            for index, item in enumerate(loaded_list):
+                if index < self.capacity and item is not None:
+                    t = datetime.fromisoformat(item["entry_time"])
+                    self.spots[index] = Car(item["plate"], item["vehicle_type"], t)
+            
+            print("[SYSTEM] Previous parking data loaded successfully.")
+        except Exception as e:
+            print(f"[ERROR] Corrupt save file, starting fresh. {e}")
 
     def enter_car(self, plate, vehicle_type):
         if self.is_plate_inside(plate):
@@ -26,6 +68,7 @@ class ParkingLot:
         try:
             spot_index = self.spots.index(None)
             self.spots[spot_index] = Car(plate, vehicle_type)
+            self.save_data()
             print(f"[ENTER] {plate} at Spot {spot_index}")
             return spot_index, None
         except ValueError:
@@ -45,6 +88,7 @@ class ParkingLot:
 
             print(f"[EXIT] {car.plate} from Spot {spot_index}. Fee = RM {fee:.2f}")
             self.spots[spot_index] = None
+            self.save_data()
             return fee, car.plate   
 
         return None
@@ -111,7 +155,8 @@ class MQTTClient(mqtt.Client):
                             "status": "success",
                             "event": "enter",
                             "plate": plate,
-                            "spot": spot
+                            "spot": spot,
+                            "vehicle_type": v_type
                         }
 
 
