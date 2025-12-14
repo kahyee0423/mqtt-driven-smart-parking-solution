@@ -1,24 +1,64 @@
 {
-    "revenue": 4.41,
+    "revenue": 7.640000000000001,
     "duration_stats": {
-        "short": 10,
+        "short": 31,
         "medium": 0,
         "long": 0
     },
+    "vip_plates": [
+        "ABC125",
+        "ABC333"
+    ],
     "spots": [
-        null,
-        null,
         {
-            "plate": "ABC008",
-            "vehicle_type": "motorcycle",
-            "entry_time": "2025-12-14T17:45:01.650215"
+            "plate": "ABC125",
+            "vehicle_type": "car",
+            "entry_time": "2025-12-14T18:55:18.528967"
         },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
+        {
+            "plate": "ABC333",
+            "vehicle_type": "car",
+            "entry_time": "2025-12-14T19:04:52.870161"
+        },
+        {
+            "plate": "ABC127",
+            "vehicle_type": "car",
+            "entry_time": "2025-12-14T19:04:01.284817"
+        },
+        {
+            "plate": "ABC128",
+            "vehicle_type": "car",
+            "entry_time": "2025-12-14T19:04:03.622794"
+        },
+        {
+            "plate": "ABC129",
+            "vehicle_type": "car",
+            "entry_time": "2025-12-14T19:04:05.107559"
+        },
+        {
+            "plate": "ABC1210",
+            "vehicle_type": "car",
+            "entry_time": "2025-12-14T19:04:06.874716"
+        },
+        {
+            "plate": "ABC1211",
+            "vehicle_type": "car",
+            "entry_time": "2025-12-14T19:04:08.719243"
+        },
+        {
+            "plate": "ABC1212",
+            "vehicle_type": "car",
+            "entry_time": "2025-12-14T19:04:10.438819"
+        },
+        {
+            "plate": "ABC1213",
+            "vehicle_type": "motorcycle",
+            "entry_time": "2025-12-14T19:04:13.913280"
+        },
+        {
+            "plate": "ABC1214",
+            "vehicle_type": "motorcycle",
+            "entry_time": "2025-12-14T19:04:35.394233"
+        }
     ]
 }

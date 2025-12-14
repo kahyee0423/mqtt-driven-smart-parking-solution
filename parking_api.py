@@ -30,6 +30,7 @@ class ParkingLot:
             "medium": 0,
             "long": 0
         }
+        self.vip_plates = []
         self.load_data()
     
     def save_data(self):
@@ -47,6 +48,7 @@ class ParkingLot:
         data_to_save = {
             "revenue": self.total_revenue,
             "duration_stats": self.duration_stats,
+            "vip_plates": self.vip_plates,
             "spots": spots_data
         }
         
@@ -71,6 +73,7 @@ class ParkingLot:
             else:
                 self.total_revenue = data.get("revenue", 0.0)
                 self.duration_stats = data.get("duration_stats", {"short":0, "medium":0, "long":0})
+                self.vip_plates = data.get("vip_plates", [])
                 loaded_list = data.get("spots", [])
         
             for index, item in enumerate(loaded_list):
@@ -82,9 +85,22 @@ class ParkingLot:
         except Exception as e:
             print(f"[ERROR] Corrupt save file, starting fresh. {e}")
 
+    def register_vip(self, plate):
+        if plate not in self.vip_plates:
+            self.vip_plates.append(plate)
+            self.save_data()
+            print(f"[VIP] Added {plate} to VIP list.")
+            return True, f"Car {plate} registered as VIP"
+        return False, f"Car {plate} is already VIP"
+
     def enter_car(self, plate, vehicle_type, is_vip=False):
         if self.is_plate_inside(plate):
             return None, "Car already inside"
+        
+        if plate in self.vip_plates:
+            is_vip = True
+            print(f"[INFO] {plate} recognized as VIP.")
+
         try:
             for i, spot in enumerate(self.spots):
                 if spot is None:
@@ -184,7 +200,20 @@ class MQTTClient(mqtt.Client):
                     "duration_stats": parking_lot.duration_stats 
                 }
             
-            if action == "enter":
+            if action == "register_vip":
+                plate = data.get("plate")
+                if plate:
+                    success, msg_text = parking_lot.register_vip(plate)
+                    response = {
+                        "status": "success" if success else "error",
+                        "message": msg_text,
+                        "event": "vip_registered",
+                        "plate": plate
+                    }
+                else:
+                    response = {"status": "error", "message": "No plate provided"}
+                    
+            elif action == "enter":
                 plate = data.get("plate")
 
                 if not plate:
