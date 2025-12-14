@@ -24,24 +24,36 @@ class ParkingLot:
     def __init__(self, capacity=10):
         self.capacity = capacity
         self.spots = [None] * capacity
+        self.total_revenue = 0.0  
+        self.duration_stats = {
+            "short": 0,
+            "medium": 0,
+            "long": 0
+        }
         self.load_data()
     
     def save_data(self):
-        data_to_save = []
+        spots_data = []
         for car in self.spots:
             if car is None:
-                data_to_save.append(None)
+                spots_data.append(None)
             else:
-                data_to_save.append({
+                spots_data.append({
                     "plate": car.plate,
                     "vehicle_type": car.vehicle_type,
                     "entry_time": car.entry_time.isoformat() 
                 })
         
+        data_to_save = {
+            "revenue": self.total_revenue,
+            "duration_stats": self.duration_stats,
+            "spots": spots_data
+        }
+        
         try:
             with open(DATA_FILE, "w") as f:
                 json.dump(data_to_save, f, indent=4)
-            print("[SYSTEM] Data saved to parking_data.json")
+            print("[SYSTEM] Data saved.")
         except Exception as e:
             print(f"[ERROR] Could not save data: {e}")
 
@@ -51,28 +63,42 @@ class ParkingLot:
 
         try:
             with open(DATA_FILE, "r") as f:
-                loaded_list = json.load(f)
+                data = json.load(f)
+
+            if isinstance(data, list):
+                loaded_list = data
+                self.total_revenue = 0.0
+            else:
+                self.total_revenue = data.get("revenue", 0.0)
+                self.duration_stats = data.get("duration_stats", {"short":0, "medium":0, "long":0})
+                loaded_list = data.get("spots", [])
         
             for index, item in enumerate(loaded_list):
                 if index < self.capacity and item is not None:
                     t = datetime.fromisoformat(item["entry_time"])
                     self.spots[index] = Car(item["plate"], item["vehicle_type"], t)
             
-            print("[SYSTEM] Previous parking data loaded successfully.")
+            print(f"[SYSTEM] Data loaded. Current Revenue: RM{self.total_revenue:.2f}")
         except Exception as e:
             print(f"[ERROR] Corrupt save file, starting fresh. {e}")
 
-    def enter_car(self, plate, vehicle_type):
+    def enter_car(self, plate, vehicle_type, is_vip=False):
         if self.is_plate_inside(plate):
             return None, "Car already inside"
         try:
-            spot_index = self.spots.index(None)
-            self.spots[spot_index] = Car(plate, vehicle_type)
-            self.save_data()
-            print(f"[ENTER] {plate} at Spot {spot_index}")
-            return spot_index, None
+            for i, spot in enumerate(self.spots):
+                if spot is None:
+                    if i < 2 and not is_vip:
+                        continue 
+
+                    self.spots[i] = Car(plate, vehicle_type)
+                    self.save_data()
+                    print(f"[ENTER] {plate} at Spot {i} (VIP: {is_vip})")
+                    return i, None
+            
+            return None, "Parking Lot Full (or restricted to VIP only)"
         except ValueError:
-            return None, "Parking Lot Full"
+            return None, "Error"
 
     def exit_car(self, spot_index):
         if 0 <= spot_index < self.capacity and self.spots[spot_index]:
@@ -81,18 +107,24 @@ class ParkingLot:
 
             hours = duration.total_seconds() / 3600
             if hours < 1:
-                hours = 1
+                self.duration_stats["short"] += 1
+            elif 1 <= hours < 3:
+                self.duration_stats["medium"] += 1
+            else:
+                self.duration_stats["long"] += 1
 
             rate = 1.0 if car.vehicle_type.lower() == "car" else 0.5
             fee = round(hours * rate, 2)
 
+            self.total_revenue += fee 
+
             print(f"[EXIT] {car.plate} from Spot {spot_index}. Fee = RM {fee:.2f}")
             self.spots[spot_index] = None
             self.save_data()
-            return fee, car.plate   
+            return fee, car.plate, self.duration_stats
 
         return None
-
+    
     def is_plate_inside(self, plate):
         return any(car and car.plate == plate for car in self.spots)
     
@@ -143,16 +175,25 @@ class MQTTClient(mqtt.Client):
             # 3. Parse JSON
             data = json.loads(payload_str)
             action = data.get("action")
+            response = {}
 
+            def get_full_state():
+                return {
+                    "revenue": round(parking_lot.total_revenue, 2),
+                    "spots": parking_lot.status(),
+                    "duration_stats": parking_lot.duration_stats 
+                }
+            
             if action == "enter":
                 plate = data.get("plate")
 
                 if not plate:
-                    response = {"status": "error", 
-                                "message": "Missing plate number"}
+                    response = {"status": "error", "message": "Missing plate number"}
                 else:
                     v_type = data.get("vehicle_type", "car")
-                    spot, error = parking_lot.enter_car(plate, v_type)
+                    is_vip = data.get("is_vip", False) 
+                    
+                    spot, error = parking_lot.enter_car(plate, v_type, is_vip)
 
                     if error:
                         response = {"status": "error", "message": error}
@@ -162,9 +203,9 @@ class MQTTClient(mqtt.Client):
                             "event": "enter",
                             "plate": plate,
                             "spot": spot,
-                            "vehicle_type": v_type
+                            "vehicle_type": v_type,
+                            **get_full_state()
                         }
-
 
             elif action == "exit":
                 if data.get("spot") is None:
@@ -182,14 +223,16 @@ class MQTTClient(mqtt.Client):
                             "message": "Spot empty or invalid"
                         }
                     else:
-                        fee, plate = result   
+                        fee, plate, stats = result
 
                         response = {
                             "status": "success",
                             "event": "exit",
                             "plate": plate,
                             "spot": spot,
-                            "fee": f"RM{fee}"
+                            "fee": f"RM{fee:.2f}",
+                            "raw_fee": fee,
+                            **get_full_state()
                         }
 
             elif action == "exit_plate":
@@ -207,20 +250,22 @@ class MQTTClient(mqtt.Client):
                     if result is None:
                         response = {"status": "error", "message": "Error processing exit"}
                     else:
-                        fee, plate = result
+                        fee, plate, stats = result
                         response = {
                             "status": "success",
                             "event": "exit",
                             "plate": plate,
                             "spot": spot_index,
-                            "fee": f"RM{fee}"
+                            "fee": f"RM{fee:.2f}",
+                            "raw_fee": fee,
+                            **get_full_state()
                         }
 
             elif action == "status":
                 response = {
                     "status": "success",
                     "capacity": parking_lot.capacity,
-                    "spots": parking_lot.status()
+                    **get_full_state()
                 }
 
             else:

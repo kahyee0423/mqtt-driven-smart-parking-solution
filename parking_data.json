@@ -1,12 +1,24 @@
-[
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-]
+{
+    "revenue": 4.41,
+    "duration_stats": {
+        "short": 10,
+        "medium": 0,
+        "long": 0
+    },
+    "spots": [
+        null,
+        null,
+        {
+            "plate": "ABC008",
+            "vehicle_type": "motorcycle",
+            "entry_time": "2025-12-14T17:45:01.650215"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+    ]
+}
