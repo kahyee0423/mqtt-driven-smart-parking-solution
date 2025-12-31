@@ -1,19 +1,15 @@
 {
-    "revenue": 36.94000000000001,
+    "revenue": 0.02,
     "duration_stats": {
-        "short": 31,
+        "short": 1,
         "medium": 0,
-        "long": 10
+        "long": 0
     },
     "vip_plates": [],
     "spots": [
         null,
         null,
-        {
-            "plate": "ABC111",
-            "vehicle_type": "car",
-            "entry_time": "2025-12-14T23:17:41.822542"
-        },
+        null,
         null,
         null,
         null,

@@ -198,7 +198,7 @@ class MQTTClient(mqtt.Client):
                 # Ignore empty messages silently
                 return 
 
-            # 3. Parse JSON
+            # Parse JSON
             data = json.loads(payload_str)
             action = data.get("action")
             response = {}
