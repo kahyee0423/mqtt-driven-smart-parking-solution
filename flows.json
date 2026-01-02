@@ -1,0 +1,1584 @@
+[
+    {
+        "id": "b77675d4e502196a",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "5b7dca731f718828",
+        "type": "ui-text-input",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "name": "License Plate",
+        "label": "License Plate",
+        "order": 2,
+        "width": 2,
+        "height": 0,
+        "topic": "topic",
+        "topicType": "msg",
+        "mode": "text",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": true,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "sendOnClear": false,
+        "icon": "car",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "x": 280,
+        "y": 420,
+        "wires": [
+            [
+                "5fa2eed28a6aa0cf"
+            ]
+        ]
+    },
+    {
+        "id": "5fa2eed28a6aa0cf",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Save Plate",
+        "func": "flow.set(\"plate\", msg.payload);\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 470,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "339b2ba7882b35e0",
+        "type": "ui-dropdown",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "name": "Vehicle Type",
+        "label": "Select Option:Vehicle Type",
+        "tooltip": "",
+        "order": 3,
+        "width": 2,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            {
+                "label": "Car",
+                "value": "car",
+                "type": "str"
+            },
+            {
+                "label": "Motorcycle",
+                "value": "motorcycle",
+                "type": "str"
+            },
+            {
+                "label": "Bus",
+                "value": "bus",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "typeIsComboBox": true,
+        "msgTrigger": "onChange",
+        "x": 270,
+        "y": 480,
+        "wires": [
+            [
+                "8ebab3ca137e812e"
+            ]
+        ]
+    },
+    {
+        "id": "8ebab3ca137e812e",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Save Type",
+        "func": "flow.set(\"vehicleType\", msg.payload);\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 480,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "103b74dc1dd74c1f",
+        "type": "mqtt out",
+        "z": "b77675d4e502196a",
+        "name": "",
+        "topic": "parking/request",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "6b7104262789f9e5",
+        "x": 1340,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "ee8085c783adde1f",
+        "type": "ui-button",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "name": "Enter Parking",
+        "label": "ENTER PARKING",
+        "order": 4,
+        "width": 0,
+        "height": "",
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "#4CAF50",
+        "textColor": "#FFFFFF",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 820,
+        "y": 760,
+        "wires": [
+            [
+                "3a81f66af5305a63"
+            ]
+        ]
+    },
+    {
+        "id": "3a81f66af5305a63",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Prepare Entry JSON",
+        "func": "var plate = flow.get(\"plate\") || \"UNKNOWN\";\n\nvar vType = flow.get(\"vehicleType\") || \"car\";\nmsg.payload = {\n    \"action\": \"enter\",\n    \"plate\": plate,\n    \"vehicle_type\": vType\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1040,
+        "y": 760,
+        "wires": [
+            [
+                "103b74dc1dd74c1f"
+            ]
+        ]
+    },
+    {
+        "id": "75a507f2359a0452",
+        "type": "mqtt in",
+        "z": "b77675d4e502196a",
+        "name": "Parking Response Listener",
+        "topic": "parking/response",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "368befb38be967e4",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 210,
+        "y": 1060,
+        "wires": [
+            [
+                "9ceab6560d2a6721",
+                "8d3555c1c435f382",
+                "b7118bf4cddf057f",
+                "72552aa29a31cf73",
+                "f9de3695a4ea98d0"
+            ]
+        ]
+    },
+    {
+        "id": "b3cbbd4e345a2956",
+        "type": "ui-template",
+        "z": "b77675d4e502196a",
+        "group": "110fa7acb3981c34",
+        "page": "",
+        "ui": "",
+        "name": "Parking Lot",
+        "order": 2,
+        "width": "",
+        "height": 9,
+        "head": "",
+        "format": "<style>\n    .parking-grid {\n        display: grid;\n        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));\n        gap: 15px;\n        padding: 10px;\n    }\n\n    .spot {\n        border: 1px solid #999;\n        border-radius: 8px;\n        cursor: pointer;\n        background: white;\n        min-height: 140px;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n    }\n\n    .spot:hover {\n        transform: scale(1.02);\n        border-color: #000;\n        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n    }\n\n    .free {\n        background-color: #e8f5e9;\n        color: green;\n        border: 2px solid #c8e6c9;\n    }\n\n    .occupied {\n        background-color: #ffcdd2;\n        color: red;\n        border: 2px solid #ff8a80;\n    }\n</style>\n\n<div class=\"parking-grid\">\n  <div v-for=\"(spot, index) in spots\" :key=\"index\" :class=\"['spot', spot.status]\" @click=\"clicked(index)\">\n    <h3 style=\"margin:0 0 10px 0;\">Spot {{ index }}</h3>\n\n    <div v-if=\"spot.status == 'occupied'\">\n      <!-- DYNAMIC ICON LOGIC -->\n      <!-- If type contains 'Motorcycle', show bike icon. Else show car -->\n      <span v-if=\"spot.type && spot.type === 'Motorcycle'\" class=\"mdi mdi-motorbike\" style=\"font-size:48px\"></span>\n      <span v-else class=\"mdi mdi-car\" style=\"font-size:48px\"></span>\n      <br>\n      <b style=\"font-size: 1.2em\">{{ spot.plate }}</b>\n    </div>\n\n    <!-- FREE STATE -->\n    <div v-else>\n      <span class=\"mdi mdi-parking\" style=\"font-size:48px\"></span><br>\n            Free\n    </div>\n  </div>\n</div>\n\n<script>\n    export default {\n      data() {\n        return {\n          spots: []\n      }\n    },\n  watch: {\n    //watch for new messages from Node-RED\n    msg: {\n      handler(newValue) {\n        //if the payload is an array (our parking lot list), update 'spots'\n        if (Array.isArray(newValue.payload)) {\n          this.spots = newValue.payload;\n        }\n      },\n      deep: true\n    }\n  },\n  mounted() {\n    // On load, if there is already data, show it\n    if (this.msg && Array.isArray(this.msg.payload)) {\n      this.spots = this.msg.payload;\n    }\n  },\n  methods: {\n    clicked(index) {\n      this.send({ payload: index });\n    }\n  }\n}\n</script>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 810,
+        "y": 820,
+        "wires": [
+            [
+                "266928cc366c8f57"
+            ]
+        ]
+    },
+    {
+        "id": "9ceab6560d2a6721",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Update Parking State",
+        "func": "let parkingLot = flow.get(\"parkingLot\") || [];\nlet capacity = flow.get(\"capacity\") || 0;\nlet newData = msg.payload;\n\nif (newData.spots && Array.isArray(newData.spots)) {\n    //map the Python data format to the Node-RED Dashboard format\n    capacity = newData.capacity || newData.spots.length;\n    flow.set(\"capacity\", capacity);\n\n    parkingLot = newData.spots.map(spotData => {\n        if (spotData.occupied) {\n            return {\n                status: \"occupied\",\n                plate: spotData.plate,\n                type: spotData.vehicle_type // Python sends 'vehicle_type', UI expects 'type'\n            };\n        } else {\n            return { status: \"free\", plate: \"\", type: \"\" };\n        }\n    });\n}\n\n//update the specific spot\nelse if (newData && (newData.spot !== undefined)) {\n    let index = parseInt(newData.spot);\n\n    if (index >= 0 && index < capacity) {\n        //EXIT Event\n        if (newData.event === \"exit\") {\n            parkingLot[index] = { status: \"free\", plate: \"\", type: \"\" };\n        }\n        //ENTER Event\n        else {\n            parkingLot[index] = {\n                status: \"occupied\",\n                plate: newData.plate || \"Unknown\",\n                // Store the type sent back from Python\n                type: newData.vehicle_type || \"Car\"\n            };\n        }\n    }\n}\n\nflow.set(\"parkingLot\", parkingLot); //save memory\n\n//calc if full\nlet occupiedCount = parkingLot.filter(p => p.status === 'occupied').length;\nlet isFull = occupiedCount >= capacity;\n\nlet msg1 = { enabled: !isFull };\nlet msg2 = { payload: [...parkingLot] };\nlet msg3 = {};\nif (isFull) {\n    msg3.payload = { \n        text: \"⛔ PARKING LOT (FULL) ⛔\", \n        color: \"red\" \n    };\n} else {\n    msg3.payload = { \n        text: \"Parking Lot\", \n        color: \"black\" \n    };\n}\n\nreturn [msg1, msg2, msg3];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 560,
+        "y": 840,
+        "wires": [
+            [
+                "ee8085c783adde1f"
+            ],
+            [
+                "b3cbbd4e345a2956"
+            ],
+            [
+                "2947c16e71b06576"
+            ]
+        ]
+    },
+    {
+        "id": "8d3555c1c435f382",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Format Log",
+        "func": "let data = msg.payload;\nlet newLogLine = \"\";\n\n//check for specific EVENT string from Python\nif (data.event === \"exit\") {\n    let time = new Date().toLocaleTimeString();\n    //python sends fee as \"RM1.50\"\n    newLogLine = `[${time}] EXIT: Spot ${data.spot} - ${data.plate} (Fee: ${data.fee})`;\n}\nelse if (data.event === \"enter\") {\n    let time = new Date().toLocaleTimeString();\n    newLogLine = `[${time}] ENTER: Spot ${data.spot} - ${data.plate}`;\n}\nelse {\n    return null; //ignore keepalives or errors\n}\n\n//gt the existing log from memory (or start empty)\nlet currentLog = flow.get(\"activityLog\") || \"\";\n\n//add the new line to the TOP of the log\nlet updatedLog = newLogLine + \"\\n\" + currentLog;\n\n//save back to memory\nflow.set(\"activityLog\", updatedLog);\n\n//send the full history to the dashboard\nmsg.payload = updatedLog;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 720,
+        "wires": [
+            [
+                "1aab4af7899470f5"
+            ]
+        ]
+    },
+    {
+        "id": "1aab4af7899470f5",
+        "type": "ui-template",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "page": "",
+        "ui": "",
+        "name": "System Log",
+        "order": 9,
+        "width": "",
+        "height": 3,
+        "head": "",
+        "format": "<div style=\"\n    height: 100%; \n    overflow-y: auto; \n    white-space: pre-line; \n    font-family: monospace; \n    background-color: #f5f5f5; \n    padding: 10px; \n    border: 1px solid #ccc; \n    border-radius: 5px;\">\n\n    {{ msg.payload }}\n\n    <div v-if=\"!msg.payload\" style=\"color: #999; font-style: italic;\">\n        Waiting for activity...\n    </div>\n\n</div>",
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 730,
+        "y": 680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e6e362467365c200",
+        "type": "ui-button",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "name": "Clear Log",
+        "label": "Clear Log",
+        "order": 10,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "right",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 360,
+        "y": 640,
+        "wires": [
+            [
+                "b5a36d8dc9bf9eb5"
+            ]
+        ]
+    },
+    {
+        "id": "b5a36d8dc9bf9eb5",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Reset Log",
+        "func": "flow.set(\"activityLog\", \"\");\nmsg.payload = \"\";\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 640,
+        "wires": [
+            [
+                "1aab4af7899470f5"
+            ]
+        ]
+    },
+    {
+        "id": "6d563076171b6b12",
+        "type": "ui-markdown",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "name": "Entry Gate Header",
+        "order": 1,
+        "width": 4,
+        "height": 0,
+        "content": "### Entry Gate",
+        "className": "",
+        "x": 290,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5d67f8e479d5fec8",
+        "type": "ui-markdown",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "name": "Activity Log Header",
+        "order": 8,
+        "width": null,
+        "height": 0,
+        "content": "### Activity Log",
+        "className": "",
+        "x": 750,
+        "y": 600,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "98c6d94af5b98244",
+        "type": "ui-template",
+        "z": "b77675d4e502196a",
+        "group": "",
+        "page": "01424d25de14a092",
+        "ui": "",
+        "name": "page UI",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<div style=\"\n  height: 100%;\n  font-family: monospace;\n  background: #f9f9f9;\n  border-radius: 6px;\n\">\n  {{msg.payload}}\n</div>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "widget:page",
+        "className": "",
+        "x": 260,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "266928cc366c8f57",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Process Exit",
+        "func": "//get the payload (which's juz the index number from the dashboard)\nlet spotIndex = msg.payload;\n\n//validate that it is a number\n//check against undefined/null because '0' is falsy in js but a valid spot\nif (spotIndex !== undefined && spotIndex !== null) {\n    \n    //create the final message structure for Python\n    msg.payload = {\n        \"action\": \"exit\",\n        \"spot\": parseInt(spotIndex)\n    };\n    \n    return msg;\n}\n\n//ignore invalid clicks\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1050,
+        "y": 820,
+        "wires": [
+            [
+                "103b74dc1dd74c1f"
+            ]
+        ]
+    },
+    {
+        "id": "23babc1148c271ad",
+        "type": "inject",
+        "z": "b77675d4e502196a",
+        "name": "Init Sync",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"action\": \"status\"}",
+        "payloadType": "json",
+        "x": 1060,
+        "y": 700,
+        "wires": [
+            [
+                "103b74dc1dd74c1f"
+            ]
+        ]
+    },
+    {
+        "id": "65dbb9fb235e2750",
+        "type": "ui-text-input",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "name": "Exit Plate",
+        "label": "Exit License Plate",
+        "order": 6,
+        "width": 2,
+        "height": 0,
+        "topic": "topic",
+        "topicType": "msg",
+        "mode": "text",
+        "tooltip": "",
+        "delay": "0",
+        "passthru": true,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "sendOnClear": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "x": 260,
+        "y": 540,
+        "wires": [
+            [
+                "9098a65fa9f6a851"
+            ]
+        ]
+    },
+    {
+        "id": "4cef93ed39011cc3",
+        "type": "ui-button",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "name": "Exit Parking",
+        "label": "EXIT PARKING",
+        "order": 7,
+        "width": 2,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "#F77D65",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 810,
+        "y": 880,
+        "wires": [
+            [
+                "3fdb4639c18e130b"
+            ]
+        ]
+    },
+    {
+        "id": "d5aa589ed68758ac",
+        "type": "ui-markdown",
+        "z": "b77675d4e502196a",
+        "group": "2254e5a54be0b7b2",
+        "name": "Exit Gate Header",
+        "order": 5,
+        "width": "",
+        "height": 1,
+        "content": "### Exit Gate",
+        "className": "",
+        "x": 490,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9098a65fa9f6a851",
+        "type": "change",
+        "z": "b77675d4e502196a",
+        "name": "Save Exit Plate",
+        "rules": [
+            {
+                "t": "set",
+                "p": "exitPlate",
+                "pt": "flow",
+                "to": "payload",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 440,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3fdb4639c18e130b",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Exit by Plate",
+        "func": "let plate = flow.get(\"exitPlate\");\n\nif (!plate || plate === \"\") {\n    node.warn(\"No plate entered\");\n    return null;\n}\n\nmsg.payload = {\n    \"action\": \"exit_plate\",\n    \"plate\": plate\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1010,
+        "y": 880,
+        "wires": [
+            [
+                "103b74dc1dd74c1f"
+            ]
+        ]
+    },
+    {
+        "id": "2947c16e71b06576",
+        "type": "ui-template",
+        "z": "b77675d4e502196a",
+        "group": "110fa7acb3981c34",
+        "page": "",
+        "ui": "",
+        "name": "Parking Lot Header",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<div style=\"display: flex; justify-content: center; align-items: center; height: 100%;\">\n    <h1 ng-style=\"{ 'color': msg.payload.color }\" style=\"font-weight: bold; margin: 0;\">\n        {{ msg.payload.text }}\n    </h1>\n</div>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 830,
+        "y": 940,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5a81401ed5e76050",
+        "type": "ui-chart",
+        "z": "b77675d4e502196a",
+        "group": "7a335e6de8d9277c",
+        "name": "Total Revenue",
+        "label": "Total Revenue Trend",
+        "order": 1,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": false,
+        "removeOlder": "12",
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "6",
+        "height": "4",
+        "className": "",
+        "interpolation": "linear",
+        "x": 840,
+        "y": 1120,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d0cf56e22001634f",
+        "type": "ui-chart",
+        "z": "b77675d4e502196a",
+        "group": "77ef8363b52f5969",
+        "name": "Specific Fee",
+        "label": "Recent Transactions",
+        "order": 1,
+        "chartType": "bar",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "category",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": false,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "6",
+        "height": "4",
+        "className": "",
+        "interpolation": "linear",
+        "x": 850,
+        "y": 1160,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4c07c325f7cd6423",
+        "type": "ui-chart",
+        "z": "b77675d4e502196a",
+        "group": "23e84e0ebf8a4d62",
+        "name": "Current Occupancy",
+        "label": "Current Occupancy",
+        "order": 1,
+        "chartType": "pie",
+        "category": "Vehicle",
+        "categoryType": "str",
+        "xAxisLabel": "type of vehicle",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "radial",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "number of car",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "replace",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "6",
+        "height": "5",
+        "className": "",
+        "interpolation": "linear",
+        "x": 870,
+        "y": 1220,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b7118bf4cddf057f",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Chart Data Manager",
+        "func": "let data = msg.payload;\n// Prepare Output Variables\nlet msgTotal = null;    // Output 1: Line Chart (Revenue)\nlet msgSingle = null;   // Output 2: Bar Chart (Specific Fee)\nlet msgOccupancy = null;// Output 3: Pie/Donut Chart (Occupancy)\nlet msgDuration = null; // Output 4: Bar Chart (Duration)\n// ------------------------------------------\n// 1. Total Revenue (Line Chart)\n// ------------------------------------------\nif (data.revenue !== undefined) {\n    msgTotal = {\n        payload: data.revenue,\n        topic: \"Total Revenue\",\n        timestamp: new Date().getTime()\n    };\n}\n// ------------------------------------------\n// 2. Specific Fee (Bar Chart - Recent Transactions)\n// ------------------------------------------\n// Only process this on 'exit' event\nif (data.event === \"exit\" && data.raw_fee !== undefined) {\n    msgSingle = {\n        payload: data.raw_fee,\n        topic: \"Plate \" + data.plate // Labels the bar with the plate number\n    };\n}\n// ------------------------------------------\n// 3. Current Occupancy (Pie/Donut Chart)\n// ------------------------------------------\nlet spotsList = data.spots || flow.get(\"lastSpots\") || [];\n\n// Update memory if new data came in\nif (data.spots) {\n    flow.set(\"lastSpots\", data.spots);\n}\n\nlet carCount = 0;\nlet motorcycleCount = 0;\nlet busCount = 0;\n\nspotsList.forEach(spot => {\n    // Check if spot exists and is occupied\n    if (spot && (spot.occupied === true || spot.status === \"occupied\")) {\n        // Handle Python 'vehicle_type' or Node-RED 'type'\n        let type = (spot.vehicle_type || spot.type || \"\").toLowerCase();\n\n        if (type === \"motorcycle\") motorcycleCount++;\n        else if (type === \"bus\") busCount++;\n        else carCount++; // Default to car\n    }\n});\n\n// Send as Array with x/y keys\nmsgOccupancy = {\n    payload: [\n        { \"x\": \"Cars\", \"y\": carCount },\n        { \"x\": \"Motorcycles\", \"y\": motorcycleCount },\n        { \"x\": \"Bus\", \"y\": busCount }\n    ]\n};\n// ------------------------------------------\n// 4. Parking Duration (Bar Chart)\n// ------------------------------------------\nlet stats = data.duration_stats || flow.get(\"lastDuration\") || { short: 0, medium: 0, long: 0 };\n\n// Save to memory so chart doesn't go blank on next update\nif (data.duration_stats) {\n    flow.set(\"lastDuration\", data.duration_stats);\n}\n\n// We use \"x\" for the Category Name and \"y\" for the Value\nmsgDuration = {\n    payload: [\n        { \"x\": \"Short (<1h)\", \"y\": stats.short },\n        { \"x\": \"Medium (1-3h)\", \"y\": stats.medium },\n        { \"x\": \"Long (>3h)\", \"y\": stats.long }\n    ]\n};\n\nreturn [msgTotal, msgSingle, msgOccupancy, msgDuration];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 1200,
+        "wires": [
+            [
+                "5a81401ed5e76050"
+            ],
+            [
+                "d0cf56e22001634f"
+            ],
+            [
+                "4c07c325f7cd6423"
+            ],
+            [
+                "b36949d00a42ec6e"
+            ]
+        ]
+    },
+    {
+        "id": "b36949d00a42ec6e",
+        "type": "ui-chart",
+        "z": "b77675d4e502196a",
+        "group": "bcfda4905bc67241",
+        "name": "Parking Duration Analysis",
+        "label": "Parking Duration Analysis",
+        "order": 1,
+        "chartType": "bar",
+        "category": "",
+        "categoryType": "str",
+        "xAxisLabel": "Category",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "category",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "Number of Cars",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "replace",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "6",
+        "height": "4",
+        "className": "",
+        "interpolation": "linear",
+        "x": 870,
+        "y": 1260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5618214751d37b56",
+        "type": "ui-text-input",
+        "z": "b77675d4e502196a",
+        "group": "16cf690644842d12",
+        "name": "VIP Registration",
+        "label": "License Plate",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "topic": "payload",
+        "topicType": "msg",
+        "mode": "text",
+        "tooltip": "",
+        "delay": "0",
+        "passthru": true,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": false,
+        "className": "",
+        "clearable": false,
+        "sendOnClear": false,
+        "icon": "mdi-car",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "x": 620,
+        "y": 1040,
+        "wires": [
+            [
+                "c968b79ba92ebede"
+            ]
+        ]
+    },
+    {
+        "id": "d4113affc6106a30",
+        "type": "ui-button",
+        "z": "b77675d4e502196a",
+        "group": "16cf690644842d12",
+        "name": "Register VIP",
+        "label": "Register VIP",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "my-vip-btn",
+        "icon": "mdi-account-plus",
+        "iconPosition": "left",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "register",
+        "topicType": "msg",
+        "buttonColor": "#28a745",
+        "textColor": "#FFFFFF",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 830,
+        "y": 1040,
+        "wires": [
+            [
+                "d313dbea4a298f2e"
+            ]
+        ]
+    },
+    {
+        "id": "d313dbea4a298f2e",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Process VIP",
+        "func": "let plate = flow.get(\"vipInput\");\nif (!plate || plate.toString().trim() === \"\") return null;\nlet msgMQTT = {\n    payload: {\n        \"action\": \"register_vip\",\n        \"plate\": plate.toUpperCase().trim()\n    }\n};\nlet msgReset = { payload: \"\" };\nflow.set(\"vipInput\", \"\");\nreturn [msgMQTT, msgReset];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1030,
+        "y": 1040,
+        "wires": [
+            [
+                "103b74dc1dd74c1f"
+            ],
+            [
+                "5618214751d37b56"
+            ]
+        ]
+    },
+    {
+        "id": "9c1704ce88aa887b",
+        "type": "ui-notification",
+        "z": "b77675d4e502196a",
+        "ui": "6609deb7af17d498",
+        "position": "top right",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "5",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Close",
+        "allowConfirm": false,
+        "confirmText": "Confirm",
+        "raw": false,
+        "className": "",
+        "name": "Notification",
+        "x": 750,
+        "y": 1340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "72552aa29a31cf73",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "VIP Notification",
+        "func": "// 1. Get the payload\nlet data = msg.payload;\n\n// 2. Safety Check: Only parse if it's a string.\n// If it's already an object (which it is in your case), skip parsing.\nif (typeof data === \"string\") {\n    try {\n        data = JSON.parse(data);\n    } catch (e) {\n        node.error(\"Could not parse JSON: \" + e.message);\n        return null;\n    }\n}\n\n// 3. Check for VIP Registration Event\nif (data.event === \"vip_registered\") {\n\n    // CASE A: Success (New Plate Added)\n    if (data.status === \"success\") {\n        msg.payload = `Success: ${data.plate} added to VIP.`;\n        msg.topic = \"Success\";\n        // Optional: Set specific color for dashboard notification if supported\n    }\n\n    // CASE B: Error (Duplicate Plate)\n    else if (data.status === \"error\") {\n        msg.payload = `Failed: ${data.message}`;\n        msg.topic = \"Warning\";\n    }\n\n    return msg;\n}\n\n// 4. Check for Delete Event\nelse if (data.event === \"vip_deleted\") {\n    msg.payload = `🗑️ ${data.message}`;\n    msg.topic = \"Deleted\";\n    return msg;\n}\n\n// Ignore other events (like enter/exit) so we don't spam notifications\nelse {\n    return null;\n}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 1340,
+        "wires": [
+            [
+                "9c1704ce88aa887b"
+            ]
+        ]
+    },
+    {
+        "id": "84996838a1474936",
+        "type": "ui-template",
+        "z": "b77675d4e502196a",
+        "group": "",
+        "page": "3bdedf796b185925",
+        "ui": "",
+        "name": "vip-page-ui",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": ".dashboard-ui-button button {\n    background-color: #28a745 !important; /* Green */\n    color: white !important;\n    font-weight: bold;\n    letter-spacing: 1px;\n    text-transform: uppercase;\n}\n\n/* Add a slight gold border to the VIP Group */\n/* Note: You might need to inspect element to find the specific ID of your group \n   or just apply this generally to look good */\n.v-card {\n    border-top: 4px solid #D4AF37;\n}",
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "page:style",
+        "className": "",
+        "x": 570,
+        "y": 1380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a7e4dfcce19ddaa5",
+        "type": "ui-markdown",
+        "z": "b77675d4e502196a",
+        "group": "16cf690644842d12",
+        "name": "VIP Access",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "content": "# <i class=\"mdi mdi-crown\" style=\"color:#D4AF37\"></i> VIP Registration\n*Register priority vehicles for reserved parking.*",
+        "className": "",
+        "x": 750,
+        "y": 1380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4ba8249681ed255a",
+        "type": "ui-table",
+        "z": "b77675d4e502196a",
+        "group": "324b0d08ff061afa",
+        "name": "Registered VIPs",
+        "label": "Registered VIPs",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "maxrows": 0,
+        "passthru": false,
+        "autocols": true,
+        "showSearch": true,
+        "deselect": true,
+        "selectionType": "click",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "append",
+        "className": "",
+        "x": 760,
+        "y": 1440,
+        "wires": [
+            [
+                "0c8d6bf0285a16e2"
+            ]
+        ]
+    },
+    {
+        "id": "f9de3695a4ea98d0",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Format Table Data",
+        "func": "let data = msg.payload;\n\n// 1. Safety Parse\nif (typeof data === \"string\") {\n    try { data = JSON.parse(data); } catch (e) { return null; }\n}\n\n// 2. Extract the list (handle various incoming formats)\nlet rawList = data.vip_list || data || [];\n\nif (!Array.isArray(rawList)) return null;\n\n// 3. NUCLEAR DEDUPLICATION (The Map Method)\n// A Map allows us to use the License Plate as a \"Key\". \n// Keys must be unique, so duplicates are automatically overwritten.\nlet uniqueMap = new Map();\n\nrawList.forEach(item => {\n    let plateStr = \"\";\n\n    // Handle if item is {plate: \"ABC\"} or just \"ABC\"\n    if (typeof item === 'object' && item !== null && item.plate) {\n        plateStr = item.plate;\n    } else if (item) {\n        plateStr = item.toString();\n    }\n\n    // Normalize: Uppercase and Trim\n    if (plateStr) {\n        let cleanPlate = plateStr.toUpperCase().trim();\n        \n        // Only add valid plates\n        if (cleanPlate !== \"\") {\n            // .set() will OVERWRITE if it exists, preventing duplicates\n            uniqueMap.set(cleanPlate, { \"plate\": cleanPlate });\n        }\n    }\n});\n\n// 4. Output the clean, unique list\nmsg.payload = Array.from(uniqueMap.values());\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 1440,
+        "wires": [
+            [
+                "4ba8249681ed255a"
+            ]
+        ]
+    },
+    {
+        "id": "bd3ddf194f21460b",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Process Delete",
+        "func": "// 1. Get the plate from the flow memory (saved in Step 2)\nlet plateToDelete = flow.get(\"selectedVIP\");\n\n// 2. Safety Check: Did the user select anything?\nif (!plateToDelete) {\n    // Optional: Send a warning toast\n    node.warn(\"Nothing selected\");\n    return null;\n}\n\n// 3. Prepare Command for Python\nmsg.payload = {\n    \"action\": \"delete_vip\",\n    \"plate\": plateToDelete\n};\n\n// 4. Clear the memory so you don't accidentally delete it again\nflow.set(\"selectedVIP\", null);\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 1500,
+        "wires": [
+            [
+                "103b74dc1dd74c1f"
+            ]
+        ]
+    },
+    {
+        "id": "89444443fe40eec5",
+        "type": "ui-button",
+        "z": "b77675d4e502196a",
+        "group": "324b0d08ff061afa",
+        "name": "Delete VIP",
+        "label": "Delete VIP",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 810,
+        "y": 1500,
+        "wires": [
+            [
+                "bd3ddf194f21460b"
+            ]
+        ]
+    },
+    {
+        "id": "0c8d6bf0285a16e2",
+        "type": "change",
+        "z": "b77675d4e502196a",
+        "name": "Save Selection",
+        "rules": [
+            {
+                "t": "set",
+                "p": "selectedVIP",
+                "pt": "flow",
+                "to": "payload.plate",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 980,
+        "y": 1440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c968b79ba92ebede",
+        "type": "function",
+        "z": "b77675d4e502196a",
+        "name": "Save VIP",
+        "func": "flow.set(\"vipInput\", msg.payload);\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 800,
+        "y": 1000,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "2254e5a54be0b7b2",
+        "type": "ui-group",
+        "name": "Control Panel",
+        "page": "01424d25de14a092",
+        "width": "4",
+        "height": "5",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "6b7104262789f9e5",
+        "type": "mqtt-broker",
+        "name": "Publish Parking Request",
+        "broker": "localhost",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "parking/request",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "368befb38be967e4",
+        "type": "mqtt-broker",
+        "name": "Local Broker",
+        "broker": "localhost",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "110fa7acb3981c34",
+        "type": "ui-group",
+        "name": "Parking Lot",
+        "page": "01424d25de14a092",
+        "width": "8",
+        "height": "10",
+        "order": 2,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "01424d25de14a092",
+        "type": "ui-page",
+        "name": "Parking System",
+        "ui": "6609deb7af17d498",
+        "path": "",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "50afeffa7a7f01e4",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "7a335e6de8d9277c",
+        "type": "ui-group",
+        "name": "Analytics Chart",
+        "page": "183bd576a979a7df",
+        "width": "6",
+        "height": "4",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "77ef8363b52f5969",
+        "type": "ui-group",
+        "name": "Specific Fee",
+        "page": "183bd576a979a7df",
+        "width": "6",
+        "height": "4",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "23e84e0ebf8a4d62",
+        "type": "ui-group",
+        "name": "Current Occupancy",
+        "page": "183bd576a979a7df",
+        "width": "6",
+        "height": "5",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "bcfda4905bc67241",
+        "type": "ui-group",
+        "name": "Parking Duration",
+        "page": "183bd576a979a7df",
+        "width": "6",
+        "height": "4",
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "16cf690644842d12",
+        "type": "ui-group",
+        "name": "VIP",
+        "page": "3bdedf796b185925",
+        "width": "6",
+        "height": "11",
+        "order": 1,
+        "showTitle": false,
+        "className": "vip-center-card",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "6609deb7af17d498",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": false,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "3bdedf796b185925",
+        "type": "ui-page",
+        "name": "VIP Registration",
+        "ui": "6609deb7af17d498",
+        "path": "/register-vip",
+        "icon": "mdi-account-plus",
+        "layout": "grid",
+        "theme": "50afeffa7a7f01e4",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 2,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "324b0d08ff061afa",
+        "type": "ui-group",
+        "name": "VIP List",
+        "page": "3bdedf796b185925",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "50afeffa7a7f01e4",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094CE",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "183bd576a979a7df",
+        "type": "ui-page",
+        "name": "Analytics",
+        "ui": "6609deb7af17d498",
+        "path": "/analytics",
+        "icon": "mdi-chart-areaspline",
+        "layout": "grid",
+        "theme": "50afeffa7a7f01e4",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 3,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "0dd842abae3d4883",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.29.0"
+        }
+    }
+]
